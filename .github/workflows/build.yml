@@ -1,0 +1,61 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  NDK_VERSION: 28.2.13676358
+
+jobs:
+  build:
+    name: Test and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null
+      - name: Test
+        run: |
+          for compiler in g++ clang++; do
+            CXX=$compiler cmake -S . -B "build/tests-$compiler" -DCMAKE_BUILD_TYPE=Debug
+            cmake --build "build/tests-$compiler"
+            ctest --test-dir "build/tests-$compiler" --output-on-failure
+          done
+      - name: Build
+        run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK_VERSION" sh build.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mod
+          path: build/seashell.skymod
+          if-no-files-found: error
+
+  release:
+    name: Publish
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: mod
+      - name: Publish the mod
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="v$(jq -r .version mod.json)"
+          [ "$TAG" = "$version" ] || { echo "::error::The tag is $TAG, but mod.json says $version"; exit 1; }
+          gh release create "$TAG" seashell.skymod --title "$TAG" --generate-notes

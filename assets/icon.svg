@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192">
+  <defs>
+    <linearGradient id="night" x2="0" y2="1"><stop offset="0" stop-color="#0b1c44"/><stop offset="1" stop-color="#1b57c4"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#8fc8ff" stop-opacity=".75"/><stop offset="1" stop-color="#8fc8ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="shell" x2="0" y2="1"><stop offset="0" stop-color="#ffd9c6"/><stop offset=".45" stop-color="#ef8a86"/><stop offset="1" stop-color="#a5354f"/></linearGradient>
+    <linearGradient id="hinge" x2="1" y2="0"><stop offset="0" stop-color="#a5354f"/><stop offset=".5" stop-color="#f3a39b"/><stop offset="1" stop-color="#a5354f"/></linearGradient>
+    <clipPath id="inside"><path d="M0,0L-91.8,-48.8Q-96.6,-69.5 -75.4,-71.6Q-74.5,-92.8 -53.6,-89.1Q-47.0,-109.3 -27.8,-100.2Q-16.0,-117.9 0.0,-104.0Q16.0,-117.9 27.8,-100.2Q47.0,-109.3 53.6,-89.1Q74.5,-92.8 75.4,-71.6Q96.6,-69.5 91.8,-48.8Z"/></clipPath>
+  </defs>
+  <rect width="192" height="192" fill="url(#night)"/>
+  <circle cx="96" cy="104" r="90" fill="url(#glow)"/>
+  <g transform="translate(96,158) scale(.88)">
+    <!-- The wings at the hinge, then the fan of ribs over them. -->
+    <path d="M-44,-34L44,-34Q46,-30 42,-26L12,6Q0,11 -12,6L-42,-26Q-46,-30 -44,-34Z" fill="url(#hinge)"/>
+    <path id="fan" d="M0,0L-91.8,-48.8Q-96.6,-69.5 -75.4,-71.6Q-74.5,-92.8 -53.6,-89.1Q-47.0,-109.3 -27.8,-100.2Q-16.0,-117.9 0.0,-104.0Q16.0,-117.9 27.8,-100.2Q47.0,-109.3 53.6,-89.1Q74.5,-92.8 75.4,-71.6Q96.6,-69.5 91.8,-48.8Z" fill="url(#shell)"/>
+    <path d="M-11.6,-11.0L-71.8,-68.1M-8.2,-13.7L-51.0,-84.9M-4.3,-15.4L-26.5,-95.4M0.0,-16.0L0.0,-99.0M4.3,-15.4L26.5,-95.4M8.2,-13.7L51.0,-84.9M11.6,-11.0L71.8,-68.1" fill="none" stroke="#a5354f" stroke-width="4" stroke-linecap="round" opacity=".45"/>
+    <!-- Where coral has grown on its pearl. -->
+    <g fill="#7c2238" opacity=".45" clip-path="url(#inside)">
+      <path d="M-72,-62C-64,-68 -55,-64 -55,-57C-55,-51 -48,-50 -50,-43C-52,-37 -62,-40 -67,-45C-72,-50 -76,-57 -72,-62Z"/>
+      <path d="M48,-46C44,-51 49,-57 55,-56C60,-55 61,-62 67,-61C70,-60 72,-58 71,-55C66,-48 57,-44 48,-46Z"/>
+      <circle cx="36" cy="-90" r="4"/><circle cx="-26" cy="-28" r="3"/>
+    </g>
+    <circle cx="-17" cy="-62" r="11" fill="#f2f9ff"/><circle cx="17" cy="-62" r="11" fill="#f2f9ff"/>
+    <circle cx="-15" cy="-61" r="6" fill="#0b1c44"/><circle cx="15" cy="-61" r="6" fill="#0b1c44"/>
+    <path d="M-9,-37Q0,-28 9,-37" fill="none" stroke="#5e1a2c" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <path transform="translate(96,44) scale(16)" d="M0,-1C.12,-.34 .34,-.12 1,0C.34,.12 .12,.34 0,1C-.12,.34 -.34,.12 -1,0C-.34,-.12 -.12,-.34 0,-1Z" fill="#f2f9ff"/>
+</svg>
