@@ -177,6 +177,14 @@ public:
         check(host_->patch(self_, address, bytes.data(), bytes.size()));
     }
 
+    // Your windows have Dear ImGui's own dark look, for you to make anything of
+    // (see ui::push_color and ui::push_style). This gives them the look of the
+    // app's menu instead: dark glass, blue light and a night sky. Best called
+    // from your constructor. An older loader has only the menu's look.
+    void use_winglight_style(bool use = true) const {
+        if (SKYMOD_HAS(host_, use_winglight_style)) host_->use_winglight_style(self_, use);
+    }
+
     // Android key codes, such as 96 for gamepad A.
     void press_button(std::int32_t key_code) const { host_->press_button(key_code); }
     // Moves the camera closer, or further away when negative.
@@ -490,6 +498,27 @@ public:
         if (!SKYMOD_HAS(host_, swatches) || colors.size() < names.size()) return choice(label != nullptr ? label : "##swatches", index, names);
         return host_->swatches(label, &index, names.data(), colors.data(), static_cast<std::int32_t>(names.size()));
     }
+    // A card of `cards`: its name over a picture (a full path, see image). `color`,
+    // as 0xRRGGBB, is there until the picture is, or without one.
+    struct card {
+        std::string name;
+        std::filesystem::path picture;
+        std::uint32_t color = 0x3480F0;
+    };
+    // One of several, as pictures with the name over each. Each is read when it
+    // first comes into sight. An older loader shows the names as pills.
+    bool cards(const char* label, std::int32_t& index, std::span<const card> all) const {
+        std::vector<const char*> names;
+        std::vector<const char*> pictures;
+        std::vector<std::uint32_t> colors;
+        for (const card& each : all) {
+            names.push_back(each.name.c_str());
+            pictures.push_back(each.picture.empty() ? nullptr : each.picture.c_str());
+            colors.push_back(each.color);
+        }
+        if (!SKYMOD_HAS(host_, cards)) return pills(label, index, names);
+        return host_->cards(label, &index, names.data(), pictures.data(), colors.data(), static_cast<std::int32_t>(all.size()));
+    }
     // A wide, lit button for the main thing a page does.
     [[nodiscard]] bool action(const char* label) const { return SKYMOD_HAS(host_, action) ? host_->action(label) : button(label); }
     // The night sky over everything, `amount` from 0 to 1. Call it in each draw while it should be there.
@@ -592,6 +621,43 @@ public:
         return host_->view3d(label, texture, height, &turned);
     }
 
+    // A colour of Dear ImGui's look (SKYMOD_COLOR_..., see skymod.h) for what you
+    // draw next, as 0xRRGGBB and `alpha` from 0 to 1, until pop_color. Whatever is
+    // left at the end of draw is taken back for you. The loader's own controls
+    // (toggle, pills, tiles and the like) keep their light. An older loader
+    // ignores it.
+    //     ui.push_color(SKYMOD_COLOR_BUTTON, 0xC03030);
+    //     if (ui.button("Stop")) stop();
+    //     ui.pop_color();
+    void push_color(skymod_style_color which, std::uint32_t color, float alpha = 1.0F) const {
+        if (SKYMOD_HAS(host_, push_style_color)) host_->push_style_color(which, color, alpha);
+    }
+    void pop_color(std::int32_t count = 1) const {
+        if (SKYMOD_HAS(host_, pop_style_color)) host_->pop_style_color(count);
+    }
+    // A size of ImGui's look (SKYMOD_STYLE_...), in dp, until pop_style. Give
+    // both values to those that take two, such as SKYMOD_STYLE_FRAME_PADDING.
+    void push_style(skymod_style_var which, float value, float second = 0) const {
+        if (SKYMOD_HAS(host_, push_style_var)) host_->push_style_var(which, value, second);
+    }
+    void pop_style(std::int32_t count = 1) const {
+        if (SKYMOD_HAS(host_, pop_style_var)) host_->pop_style_var(count);
+    }
+    // The same for only what `content` draws:
+    //     ui.with_color(SKYMOD_COLOR_TEXT, 0xFFD060, [&] { ui.text("Gold"); });
+    template <typename Content>
+    void with_color(skymod_style_color which, std::uint32_t color, Content&& content) const {
+        push_color(which, color);
+        const taker back{*this, 1, 0};
+        std::forward<Content>(content)();
+    }
+    template <typename Content>
+    void with_style(skymod_style_var which, float value, float second, Content&& content) const {
+        push_style(which, value, second);
+        const taker back{*this, 0, 1};
+        std::forward<Content>(content)();
+    }
+
     // Which OpenGL context draw runs in. When it changes, names made before
     // are gone: forget them without deleting them. 0 from an older loader.
     [[nodiscard]] std::uint32_t graphics_generation() const {
@@ -610,6 +676,15 @@ private:
         const ui& drawn;
         bool before;
         ~switcher() { drawn.set_disabled(before); }
+    };
+    struct taker {
+        const ui& drawn;
+        std::int32_t colors;
+        std::int32_t styles;
+        ~taker() {
+            if (colors > 0) drawn.pop_color(colors);
+            if (styles > 0) drawn.pop_style(styles);
+        }
     };
     void set_disabled(bool value) const {
         disabled_ = value;

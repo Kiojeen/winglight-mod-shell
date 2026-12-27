@@ -1,0 +1,8 @@
+{
+    "id": "your.name.mymod",
+    "name": "My mod",
+    "version": "1.0.0",
+    "author": "You",
+    "description": "One sentence about what it does.",
+    "library": "libmymod.so"
+}

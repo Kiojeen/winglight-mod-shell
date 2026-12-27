@@ -108,6 +108,12 @@ Open your window with `window` in every draw. It is hidden each time the game st
 Call `orb` in every draw too, and your mod gets a floating button for that: the user can drag it anywhere, and a tap
 shows or hides your window. It is the app's own orb unless you give it a picture.
 
+The user can drag your window off any edge of the screen, out of the way of the game, by its header or any empty part of
+it. A small piece always stays, and once the header is gone, your orb (or an arrow, for a window without one) waits at
+the edge: a tap brings the whole window back. So does showing it again from the menu. Your window has a × beside its −. The − shrinks it back into the orb, and the × closes it, which
+turns your mod off just as taking away its tick in the menu does: `enabled_changed(false)` is called. A control is
+pressed only by a tap: a finger that starts on it and then drags, to scroll for example, presses nothing.
+
 ```cpp
 void draw(const skymod::ui& ui) {
     ui.orb();                                             // or ui.orb(loader.package_folder() / "assets/icon.png")
@@ -128,13 +134,53 @@ More for your window:
 | `ui.text_colored(0xFF9A7A, "No")` | `ui.text_colored(0xFF9A7A, "No")` | A colour, as red, green and blue |
 | `ui.disabled(busy, [&] { ... })` | `ui.disabled(busy, \|\| { ... })` | Greys out what is inside, if `busy` |
 | `ui.choose("Size", size, {{size::small, "Small"}, {size::large, "Large"}})` | `ui.choose("Size", &mut size, &[(Size::Small, "Small"), (Size::Large, "Large")])` | One of several values. `choice` does the same with an index |
+| `ui.cards("Place", place, std::array{skymod::ui::card{"Cave", file}, ...})` | `ui.cards("Place", &mut place, &[Card { name: "Cave", picture: &file, color: 0x3480F0 }, ...])` | One of several, as pictures of 16:9 with the name over each, best about 480 by 270. An older version of the app shows the names |
 | `ui.image(file, 200, 200)` | `ui.image(&file, 200.0, 200.0)` | In pixels of the screen, of which a phone has about 1000 to 1400 from top to bottom |
 
 **Join controls with `|`, not `||`.** `ui.checkbox(...) || ui.slider(...)` does not even draw the slider in a frame in
 which the box is ticked, so the window flickers. The same goes for an early `return` in the middle of a window.
 
-`tabs`, `toggle` and `slider` look like the menu. If you want a look of your own, draw it with `image` and leave them
-out. In an older version of the app the new controls fall back to plain ones, and there is no orb.
+`tabs`, `toggle` and `slider` look like the menu. In an older version of the app the new controls fall back to plain
+ones, and there is no orb.
+
+### The look of your window
+
+Your window has Dear ImGui's own dark look, so that you can make anything of it. To have the look of the app's menu
+instead, with its dark glass, blue light and night sky, ask for it once while loading:
+
+| C++ | Rust |
+| --- | --- |
+| `loader.use_winglight_style();` | `loader.use_winglight_style(true);` |
+
+Either way you can change ImGui's colours and sizes for what you draw next, and take them back after. Colours are
+`0xRRGGBB` with an alpha from 0 to 1, sizes are in dp. The names are ImGui's: `SKYMOD_COLOR_BUTTON` and
+`StyleColor::Button` are `ImGuiCol_Button`, `SKYMOD_STYLE_FRAME_ROUNDING` and `StyleVar::FrameRounding` are
+`ImGuiStyleVar_FrameRounding`; `skymod.h` lists them all.
+
+```cpp
+ui.push_color(SKYMOD_COLOR_BUTTON, 0xC03030);           // a red button
+ui.push_style(SKYMOD_STYLE_FRAME_ROUNDING, 6);
+const bool stop = ui.button("Stop");
+ui.pop_style();
+ui.pop_color();
+ui.with_color(SKYMOD_COLOR_TEXT, 0xFFD060, [&] { ui.text("Gold"); });  // only for what is inside
+```
+
+```rust
+ui.push_style_color(StyleColor::Button, 0xC03030, 1.0);
+ui.push_style_var(StyleVar::FramePadding, 12.0, 6.0);  // sizes with two values take both
+let stop = ui.button("Stop");
+ui.pop_style_var(1);
+ui.pop_style_color(1);
+ui.with_style_color(StyleColor::Text, 0xFFD060, 1.0, || ui.text("Gold"));
+```
+
+What is left changed when a window (or a rail's page) ends, or at the end of `draw`, is taken back for you, so it never
+reaches another window or another mod. These change ImGui's
+own parts: windows, buttons, checkboxes, lists, text and the like. The controls of the menu (`toggle`, `tabs`, `pills`,
+`swatches`, `cards`, `action`, `rail`, `tiles`, `view3d` and the orb) keep their light in either look; leave them out, or draw
+your own with `image`, for a look that is all yours. An older version of the app has only the menu's look, and ignores
+the rest.
 
 ## Settings
 

@@ -80,6 +80,123 @@ typedef struct skymod_screen_style {
     uint32_t color;          /* 0xRRGGBB that stands for it, for a tile of colour */
 } skymod_screen_style;
 
+/*
+ * The parts of Dear ImGui's look that push_style_color can change. They are ImGui's
+ * ImGuiCol_ colours under names of their own, which keep their numbers when ImGui's change.
+ */
+typedef enum skymod_style_color {
+    SKYMOD_COLOR_TEXT = 0,
+    SKYMOD_COLOR_TEXT_DISABLED = 1,
+    SKYMOD_COLOR_WINDOW_BG = 2,
+    SKYMOD_COLOR_CHILD_BG = 3,
+    SKYMOD_COLOR_POPUP_BG = 4,
+    SKYMOD_COLOR_BORDER = 5,
+    SKYMOD_COLOR_BORDER_SHADOW = 6,
+    SKYMOD_COLOR_FRAME_BG = 7,
+    SKYMOD_COLOR_FRAME_BG_HOVERED = 8,
+    SKYMOD_COLOR_FRAME_BG_ACTIVE = 9,
+    SKYMOD_COLOR_TITLE_BG = 10,
+    SKYMOD_COLOR_TITLE_BG_ACTIVE = 11,
+    SKYMOD_COLOR_TITLE_BG_COLLAPSED = 12,
+    SKYMOD_COLOR_MENU_BAR_BG = 13,
+    SKYMOD_COLOR_SCROLLBAR_BG = 14,
+    SKYMOD_COLOR_SCROLLBAR_GRAB = 15,
+    SKYMOD_COLOR_SCROLLBAR_GRAB_HOVERED = 16,
+    SKYMOD_COLOR_SCROLLBAR_GRAB_ACTIVE = 17,
+    SKYMOD_COLOR_CHECK_MARK = 18,
+    SKYMOD_COLOR_SLIDER_GRAB = 19,
+    SKYMOD_COLOR_SLIDER_GRAB_ACTIVE = 20,
+    SKYMOD_COLOR_BUTTON = 21,
+    SKYMOD_COLOR_BUTTON_HOVERED = 22,
+    SKYMOD_COLOR_BUTTON_ACTIVE = 23,
+    SKYMOD_COLOR_HEADER = 24,
+    SKYMOD_COLOR_HEADER_HOVERED = 25,
+    SKYMOD_COLOR_HEADER_ACTIVE = 26,
+    SKYMOD_COLOR_SEPARATOR = 27,
+    SKYMOD_COLOR_SEPARATOR_HOVERED = 28,
+    SKYMOD_COLOR_SEPARATOR_ACTIVE = 29,
+    SKYMOD_COLOR_RESIZE_GRIP = 30,
+    SKYMOD_COLOR_RESIZE_GRIP_HOVERED = 31,
+    SKYMOD_COLOR_RESIZE_GRIP_ACTIVE = 32,
+    SKYMOD_COLOR_INPUT_TEXT_CURSOR = 33,
+    SKYMOD_COLOR_TAB_HOVERED = 34,
+    SKYMOD_COLOR_TAB = 35,
+    SKYMOD_COLOR_TAB_SELECTED = 36,
+    SKYMOD_COLOR_TAB_SELECTED_OVERLINE = 37,
+    SKYMOD_COLOR_TAB_DIMMED = 38,
+    SKYMOD_COLOR_TAB_DIMMED_SELECTED = 39,
+    SKYMOD_COLOR_TAB_DIMMED_SELECTED_OVERLINE = 40,
+    SKYMOD_COLOR_PLOT_LINES = 41,
+    SKYMOD_COLOR_PLOT_LINES_HOVERED = 42,
+    SKYMOD_COLOR_PLOT_HISTOGRAM = 43,
+    SKYMOD_COLOR_PLOT_HISTOGRAM_HOVERED = 44,
+    SKYMOD_COLOR_TABLE_HEADER_BG = 45,
+    SKYMOD_COLOR_TABLE_BORDER_STRONG = 46,
+    SKYMOD_COLOR_TABLE_BORDER_LIGHT = 47,
+    SKYMOD_COLOR_TABLE_ROW_BG = 48,
+    SKYMOD_COLOR_TABLE_ROW_BG_ALT = 49,
+    SKYMOD_COLOR_TEXT_LINK = 50,
+    SKYMOD_COLOR_TEXT_SELECTED_BG = 51,
+    SKYMOD_COLOR_TREE_LINES = 52,
+    SKYMOD_COLOR_DRAG_DROP_TARGET = 53,
+    SKYMOD_COLOR_DRAG_DROP_TARGET_BG = 54,
+    SKYMOD_COLOR_UNSAVED_MARKER = 55,
+    SKYMOD_COLOR_NAV_CURSOR = 56,
+    SKYMOD_COLOR_NAV_WINDOWING_HIGHLIGHT = 57,
+    SKYMOD_COLOR_NAV_WINDOWING_DIM_BG = 58,
+    SKYMOD_COLOR_MODAL_WINDOW_DIM_BG = 59,
+    SKYMOD_COLOR_COUNT = 60 /* not a colour: how many there are */
+} skymod_style_color;
+
+/*
+ * The sizes that push_style_var can change, ImGui's ImGuiStyleVar_ under names of their
+ * own. Lengths are in dp, as everything else here: the loader makes them as large as
+ * the screen and the size the user chose need. Those marked x, y take both values; the
+ * rest take only the first.
+ */
+typedef enum skymod_style_var {
+    SKYMOD_STYLE_ALPHA = 0, /* fraction, 0 to 1 */
+    SKYMOD_STYLE_DISABLED_ALPHA = 1, /* fraction, 0 to 1 */
+    SKYMOD_STYLE_WINDOW_PADDING = 2, /* x, y */
+    SKYMOD_STYLE_WINDOW_ROUNDING = 3,
+    SKYMOD_STYLE_WINDOW_BORDER_SIZE = 4,
+    SKYMOD_STYLE_WINDOW_MIN_SIZE = 5, /* x, y */
+    SKYMOD_STYLE_WINDOW_TITLE_ALIGN = 6, /* x, y fractions */
+    SKYMOD_STYLE_CHILD_ROUNDING = 7,
+    SKYMOD_STYLE_CHILD_BORDER_SIZE = 8,
+    SKYMOD_STYLE_POPUP_ROUNDING = 9,
+    SKYMOD_STYLE_POPUP_BORDER_SIZE = 10,
+    SKYMOD_STYLE_FRAME_PADDING = 11, /* x, y */
+    SKYMOD_STYLE_FRAME_ROUNDING = 12,
+    SKYMOD_STYLE_FRAME_BORDER_SIZE = 13,
+    SKYMOD_STYLE_ITEM_SPACING = 14, /* x, y */
+    SKYMOD_STYLE_ITEM_INNER_SPACING = 15, /* x, y */
+    SKYMOD_STYLE_INDENT_SPACING = 16,
+    SKYMOD_STYLE_CELL_PADDING = 17, /* x, y */
+    SKYMOD_STYLE_SCROLLBAR_SIZE = 18,
+    SKYMOD_STYLE_SCROLLBAR_ROUNDING = 19,
+    SKYMOD_STYLE_SCROLLBAR_PADDING = 20,
+    SKYMOD_STYLE_GRAB_MIN_SIZE = 21,
+    SKYMOD_STYLE_GRAB_ROUNDING = 22,
+    SKYMOD_STYLE_IMAGE_BORDER_SIZE = 23,
+    SKYMOD_STYLE_TAB_ROUNDING = 24,
+    SKYMOD_STYLE_TAB_BORDER_SIZE = 25,
+    SKYMOD_STYLE_TAB_MIN_WIDTH_BASE = 26,
+    SKYMOD_STYLE_TAB_MIN_WIDTH_SHRINK = 27,
+    SKYMOD_STYLE_TAB_BAR_BORDER_SIZE = 28,
+    SKYMOD_STYLE_TAB_BAR_OVERLINE_SIZE = 29,
+    SKYMOD_STYLE_TABLE_ANGLED_HEADERS_ANGLE = 30, /* radians */
+    SKYMOD_STYLE_TABLE_ANGLED_HEADERS_TEXT_ALIGN = 31, /* x, y fractions */
+    SKYMOD_STYLE_TREE_LINES_SIZE = 32,
+    SKYMOD_STYLE_TREE_LINES_ROUNDING = 33,
+    SKYMOD_STYLE_BUTTON_TEXT_ALIGN = 34, /* x, y fractions */
+    SKYMOD_STYLE_SELECTABLE_TEXT_ALIGN = 35, /* x, y fractions */
+    SKYMOD_STYLE_SEPARATOR_TEXT_BORDER_SIZE = 36,
+    SKYMOD_STYLE_SEPARATOR_TEXT_ALIGN = 37, /* x, y fractions */
+    SKYMOD_STYLE_SEPARATOR_TEXT_PADDING = 38, /* x, y */
+    SKYMOD_STYLE_COUNT = 39 /* not a size: how many there are */
+} skymod_style_var;
+
 typedef struct skymod_host {
     uint32_t struct_size;
     uint32_t abi_version;
@@ -249,6 +366,53 @@ typedef struct skymod_host {
      * to someone else: forget them without deleting them, and make new ones.
      */
     uint32_t (*graphics_generation)(void);
+
+    /*
+     * Added after version 0.2.0 of the app: check with SKYMOD_HAS.
+     *
+     * Your windows have Dear ImGui's own dark look, so that they can look like
+     * anything you make of it. Call this with true, best from load, to have the
+     * look of the app's menu instead: its dark glass, blue light and night sky.
+     * The loader's own controls (toggle, tabs, pills, swatches, action, rail,
+     * tiles, view3d, cards, orb) keep their light in either look.
+     */
+    void (*use_winglight_style)(skymod_self* self, bool use);
+    /*
+     * Changes a colour of ImGui's look for what you draw next, until you take it
+     * back with pop_style_color. `color` is 0xRRGGBB, `alpha` from 0 (clear) to 1.
+     * For example, a red button:
+     *
+     *     host->push_style_color(SKYMOD_COLOR_BUTTON, 0xC03030, 1);
+     *     host->button("Stop");
+     *     host->pop_style_color(1);
+     *
+     * Take back what you change inside the same window. Whatever is left when
+     * the window (or a rail's page) ends, or when draw returns, is taken back
+     * for you, and you cannot take back more than you changed. Call these from
+     * draw only.
+     */
+    void (*push_style_color)(int32_t which, uint32_t color, float alpha);
+    /* Takes back the last `count` colours you changed. */
+    void (*pop_style_color)(int32_t count);
+    /* Changes a size, the same way: `y` is only for those that take two values. */
+    void (*push_style_var)(int32_t which, float x, float y);
+    /* Takes back the last `count` sizes you changed. */
+    void (*pop_style_var)(int32_t count);
+
+    /*
+     * Added after version 0.3.0 of the app: check with SKYMOD_HAS.
+     *
+     * One of several, as small pictures of 16:9 with the name over each, as
+     * many in a row as fit. `label` may be NULL. `pictures` are full paths of
+     * PNG, JPEG or WebP files, about 480 by 270 pixels. `colors`
+     * (0xRRGGBB) is what a card shows until its picture is there, and instead
+     * of one that is NULL or cannot be read. Both may be NULL themselves.
+     * A picture is read when its card first comes into sight, one in a frame,
+     * so that many of them do not hold up the game. Returns whether `index`
+     * changed.
+     */
+    bool (*cards)(const char* label, int32_t* index, const char* const* names, const char* const* pictures, const uint32_t* colors,
+                  int32_t count);
 } skymod_host;
 
 typedef struct skymod_definition {
