@@ -11,7 +11,7 @@ use std::ptr;
 
 use crate::context::c_text;
 use crate::raw;
-pub use crate::raw::View;
+pub use crate::raw::{Place, View};
 
 /// A switch drawn by [`Ui::tiles`].
 #[derive(Clone, Copy, Debug)]
@@ -284,6 +284,19 @@ impl Ui {
         unsafe { (self.host.view3d)(label.as_ptr(), texture, height, view) }
     }
 
+    /// The same without a window: a figure that stands over the game, at the side of the screen until it is dragged
+    /// away by the ring at its feet. Call it before your windows, in every frame it is to be there. Render a square of
+    /// `view.width` pixels with the feet a tenth above its lower edge. `place` holds where it is and how large, to save
+    /// when this stops returning true. An older loader shows nothing.
+    pub fn figure(&self, label: &str, texture: u32, view: &mut View, place: &mut Place) -> bool {
+        if !self.has(offset_of!(raw::Host, figure)) {
+            return false;
+        }
+        let label = c_text(label);
+        // SAFETY: the loader has this function (checked above); the label, view and place live through the call.
+        unsafe { (self.host.figure)(label.as_ptr(), texture, view, place) }
+    }
+
     /// A heading for the controls that follow. An older loader shows it as text.
     pub fn section(&self, title: &str) {
         if !self.has_styled_controls() {
@@ -338,7 +351,7 @@ impl Ui {
     }
 
     /// One of several, as pictures with the name over each. Each picture is read when it first comes into sight. An
-    /// older loader shows the names as pills. Returns whether `index` changed.
+    /// older loader shows the names as pills. Returns whether one was tapped, which may be the chosen one again.
     pub fn cards(&self, label: &str, index: &mut usize, cards: &[Card<'_>]) -> bool {
         if !self.has(offset_of!(raw::Host, cards)) {
             let names: Vec<_> = cards.iter().map(|card| card.name).collect();

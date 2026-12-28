@@ -160,6 +160,17 @@ impl Context {
         unsafe { (self.host.use_winglight_style)(self.myself, use_it) }
     }
 
+    /// How large your windows are and how much of the game shows through them, for a settings page of your own. Call it
+    /// when a slider is let go (see [`Ui::edited`](crate::Ui::edited)), for it moves the slider too. An older loader
+    /// ignores it.
+    pub fn set_window_look(self, look: raw::WindowLook) {
+        if (self.host.struct_size as usize) < offset_of!(raw::Host, set_window_look) + size_of::<usize>() {
+            return;
+        }
+        // SAFETY: `myself` is valid, the loader has this function (checked above) and copies the look.
+        unsafe { (self.host.set_window_look)(self.myself, &raw const look) }
+    }
+
     /// Presses and releases a button. Codes are Android key codes, such as 96 for gamepad A.
     pub fn press_button(self, key_code: i32) {
         // SAFETY: takes any value, from any thread.

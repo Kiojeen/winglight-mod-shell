@@ -2,7 +2,7 @@
 
 <img src="assets/icon.png" width="96" alt="The Sea Shell icon">
 
-Sea Shell is a mod for [Winglight](https://github.com/Kiojeen/winglight), the mod loader for *Sky: Children of the
+Sea Shell is a mod for [Winglight](https://winglight-docs.vercel.app), the mod loader for *Sky: Children of the
 Light* on Android. It is a sea shell written in C++. It knows where you are, sings the sea in the colour of its shell,
 and remembers you.
 
@@ -75,8 +75,7 @@ The SVG is just what the icon was drawn from.
 4. In the game, pull the bar at the left edge to the right to open the menu, and tick **Sea Shell**. Every mod starts
    switched off when the game opens.
 
-You can also get it in the app under **Mods → Get our mods**. While this repository is private, the app needs a GitHub
-key that can read it (a fine-grained token with read-only access to Contents).
+You can also get it in the app under **Mods → Get our mods**.
 
 ## Releases and CI
 
@@ -96,8 +95,8 @@ To release a new version:
 3. Tag it with the same number and push the tag:
 
    ```sh
-   git tag v0.1.1
-   git push origin v0.1.1
+   git tag v0.1.2
+   git push origin v0.1.2
    ```
 
 If the tag and `mod.json` don't match, the Publish job fails and nothing is released. Once the release is out,

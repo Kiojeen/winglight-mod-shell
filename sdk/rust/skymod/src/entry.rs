@@ -293,6 +293,34 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn a_figure_needs_a_loader_that_has_it() {
+        unsafe extern "C" fn figure(label: *const c_char, texture: u32, view: *mut raw::View, place: *mut raw::Place) -> bool {
+            hear(label);
+            // SAFETY: the crate passes values of its caller.
+            unsafe {
+                (*view).yaw = texture as f32;
+                (*place).x = 0.25;
+            }
+            true
+        }
+        let (mut view, mut place) = (raw::View::default(), raw::Place::default());
+        // SAFETY: the test host has no frames.
+        let new = unsafe {
+            Ui::new(host_with(|host| {
+                host.struct_size = u32::try_from(size_of::<raw::Host>()).unwrap();
+                host.figure = figure;
+            }))
+        };
+        assert!(new.figure("kid", 7, &mut view, &mut place));
+        assert_eq!((view.yaw, place.x), (7.0, 0.25));
+        assert_eq!(heard(), ["kid"]);
+        // SAFETY: as above.
+        let old = unsafe { Ui::new(host_with(|host| host.struct_size = u32::try_from(offset_of!(raw::Host, figure)).unwrap())) };
+        assert!(!old.figure("kid", 7, &mut view, &mut place));
+        assert!(heard().is_empty());
+    }
+
+    #[test]
     fn cards_are_pills_in_an_older_loader() {
         unsafe extern "C" fn cards(
             _: *const c_char,

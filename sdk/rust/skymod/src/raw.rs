@@ -54,6 +54,38 @@ pub struct View {
     pub revision: u32,
 }
 
+/// `skymod_window_look`: how your windows look, each a multiple of what the user chose for the menu.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct WindowLook {
+    /// Text and controls, from 0.7 to 1.8.
+    pub text: f32,
+    /// How much a window shows at once, from 0.7 to 1.6.
+    pub size: f32,
+    /// The glass behind it, from 0.1 (see-through) to 1.
+    pub opacity: f32,
+}
+
+impl Default for WindowLook {
+    fn default() -> Self {
+        Self { text: 1.0, size: 1.0, opacity: 1.0 }
+    }
+}
+
+/// `skymod_place`: where a figure stands on the screen. The default puts it at the left side.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Place {
+    /// The middle of its feet, in shares of the screen from the left.
+    pub x: f32,
+    /// And from the top.
+    pub y: f32,
+    /// Its height as a share of the screen's, from 0.15 to 1.5; 0 counts as 0.6.
+    pub size: f32,
+    /// It can be looked at, but not turned or moved.
+    pub let_touches_through: bool,
+}
+
 #[repr(C)]
 pub struct Host {
     pub struct_size: u32,
@@ -146,6 +178,10 @@ pub struct Host {
         *const u32,
         i32,
     ) -> bool,
+
+    /// These two came after version 0.4.2 of the app. Only there if `struct_size` says so.
+    pub set_window_look: unsafe extern "C" fn(*mut Myself, *const WindowLook),
+    pub figure: unsafe extern "C" fn(*const c_char, u32, *mut View, *mut Place) -> bool,
 }
 
 #[repr(C)]

@@ -68,6 +68,27 @@ typedef struct skymod_view {
     uint32_t revision; /* yours: add one each time you render a new picture, so it is shown */
 } skymod_view;
 
+/*
+ * How your windows look, for a settings page of your own (see set_window_look).
+ * Each is a multiple of what the user chose for the whole menu; 0 counts as 1.
+ */
+typedef struct skymod_window_look {
+    float text;    /* text and controls, from 0.7 to 1.8 */
+    float size;    /* how much a window shows at once, from 0.7 to 1.6 */
+    float opacity; /* the glass behind it, from 0.1 (see-through) to 1 */
+} skymod_window_look;
+
+/*
+ * Where a figure stands on the screen (see figure). Keep one for as long as it
+ * is shown, and save it if it is to be there again: start from zeros.
+ */
+typedef struct skymod_place {
+    float x;    /* the middle of its feet, in shares of the screen: 0 is the left edge, 1 the right */
+    float y;    /* and 0 is the top, 1 the bottom; both 0 puts it at the left side */
+    float size; /* its height as a share of the screen's, from 0.15 to 1.5; 0 counts as 0.6 */
+    bool let_touches_through; /* it can be looked at, but not turned or moved */
+} skymod_place;
+
 /* `text` is what a script printed and returned, or what went wrong. It is gone
  * when this returns. */
 typedef void (*skymod_lua_done)(void* context, bool ok, const char* text);
@@ -408,11 +429,33 @@ typedef struct skymod_host {
      * (0xRRGGBB) is what a card shows until its picture is there, and instead
      * of one that is NULL or cannot be read. Both may be NULL themselves.
      * A picture is read when its card first comes into sight, one in a frame,
-     * so that many of them do not hold up the game. Returns whether `index`
-     * changed.
+     * so that many of them do not hold up the game. Returns whether one was
+     * tapped, which may be the chosen one again (before version 0.5.0 of the
+     * app: only whether `index` changed).
      */
     bool (*cards)(const char* label, int32_t* index, const char* const* names, const char* const* pictures, const uint32_t* colors,
                   int32_t count);
+
+    /*
+     * Added after version 0.4.2 of the app: check with SKYMOD_HAS.
+     *
+     * Makes your windows larger or smaller than the user's own choice for the
+     * menu, or lets the game show through them. It stays until you change it;
+     * NULL puts it back. Call it when a slider is let go (see edited), not
+     * while it is dragged, for it moves the slider too.
+     */
+    void (*set_window_look)(skymod_self* self, const skymod_window_look* look);
+    /*
+     * A picture you draw yourself, as for view3d, that stands over the game
+     * without a window: a figure at the side of the screen. Call it from draw,
+     * outside of your windows and before them, in every frame it is to be
+     * there; it is shown whether your window is open or not. Render at view->width by
+     * view->height pixels, a square, with its feet a tenth above the lower
+     * edge. Dragging it turns it, dragging the ring at its feet moves it, and a
+     * double tap turns it back. Returns true while it is touched, or while it
+     * is moved, so that you can save `place` when that ends.
+     */
+    bool (*figure)(const char* label, uint32_t texture, skymod_view* view, skymod_place* place);
 } skymod_host;
 
 typedef struct skymod_definition {

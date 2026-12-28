@@ -185,6 +185,15 @@ public:
         if (SKYMOD_HAS(host_, use_winglight_style)) host_->use_winglight_style(self_, use);
     }
 
+    // How large your windows are and how much of the game shows through them,
+    // next to what the user chose for the menu: 1, 1, 1 is as they are. For a
+    // settings page of your own; call it when a slider is let go (ui::edited).
+    // An older loader ignores it.
+    //     if (ui.slider("Text size", text_, 0.7F, 1.8F); ui.edited()) loader.set_window_look({text_, 1, 1});
+    void set_window_look(const skymod_window_look& look) const {
+        if (SKYMOD_HAS(host_, set_window_look)) host_->set_window_look(self_, &look);
+    }
+
     // Android key codes, such as 96 for gamepad A.
     void press_button(std::int32_t key_code) const { host_->press_button(key_code); }
     // Moves the camera closer, or further away when negative.
@@ -506,7 +515,8 @@ public:
         std::uint32_t color = 0x3480F0;
     };
     // One of several, as pictures with the name over each. Each is read when it
-    // first comes into sight. An older loader shows the names as pills.
+    // first comes into sight. An older loader shows the names as pills. Returns
+    // whether one was tapped, which may be the chosen one again.
     bool cards(const char* label, std::int32_t& index, std::span<const card> all) const {
         std::vector<const char*> names;
         std::vector<const char*> pictures;
@@ -619,6 +629,16 @@ public:
             return false;
         }
         return host_->view3d(label, texture, height, &turned);
+    }
+
+    // The same without a window: a figure that stands over the game, at the
+    // side of the screen until it is dragged there by the ring at its feet.
+    // Call it from draw before your windows, in every frame it is to be there.
+    // Render a square with the feet a tenth above its lower edge. `where` holds
+    // its place and size, to save when this stops returning true. An older
+    // loader shows nothing.
+    bool figure(const char* label, std::uint32_t texture, view& turned, skymod_place& where) const {
+        return SKYMOD_HAS(host_, figure) && host_->figure(label, texture, &turned, &where);
     }
 
     // A colour of Dear ImGui's look (SKYMOD_COLOR_..., see skymod.h) for what you

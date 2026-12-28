@@ -1,7 +1,7 @@
 {
     "id": "git.kiojeen.seashell",
     "name": "Sea Shell",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "author": "Kiojeen",
     "description": "A sea shell written in C++. It knows where you are, sings the sea in the colour of its shell, and remembers you.",
     "library": "libseashell.so",

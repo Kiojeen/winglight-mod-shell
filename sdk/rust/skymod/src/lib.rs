@@ -40,7 +40,8 @@ pub use hook::{Function, Hook};
 pub use lua::{LuaError, Question};
 pub use settings::Settings;
 pub use style::{StyleColor, StyleVar};
-pub use ui::{Card, Tile, Ui, View};
+pub use ui::{Card, Place, Tile, Ui, View};
+pub use raw::WindowLook;
 
 /// A mod. One value is created when the user first turns it on, and it is kept until the game ends.
 pub trait Mod: Sized + Send + 'static {

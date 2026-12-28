@@ -134,7 +134,7 @@ More for your window:
 | `ui.text_colored(0xFF9A7A, "No")` | `ui.text_colored(0xFF9A7A, "No")` | A colour, as red, green and blue |
 | `ui.disabled(busy, [&] { ... })` | `ui.disabled(busy, \|\| { ... })` | Greys out what is inside, if `busy` |
 | `ui.choose("Size", size, {{size::small, "Small"}, {size::large, "Large"}})` | `ui.choose("Size", &mut size, &[(Size::Small, "Small"), (Size::Large, "Large")])` | One of several values. `choice` does the same with an index |
-| `ui.cards("Place", place, std::array{skymod::ui::card{"Cave", file}, ...})` | `ui.cards("Place", &mut place, &[Card { name: "Cave", picture: &file, color: 0x3480F0 }, ...])` | One of several, as pictures of 16:9 with the name over each, best about 480 by 270. An older version of the app shows the names |
+| `ui.cards("Place", place, std::array{skymod::ui::card{"Cave", file}, ...})` | `ui.cards("Place", &mut place, &[Card { name: "Cave", picture: &file, color: 0x3480F0 }, ...])` | One of several, as pictures of 16:9 with the name over each, best about 480 by 270. Returns true also when the chosen one is tapped again. An older version of the app shows the names |
 | `ui.image(file, 200, 200)` | `ui.image(&file, 200.0, 200.0)` | In pixels of the screen, of which a phone has about 1000 to 1400 from top to bottom |
 
 **Join controls with `|`, not `||`.** `ui.checkbox(...) || ui.slider(...)` does not even draw the slider in a frame in
@@ -142,6 +142,20 @@ which the box is ticked, so the window flickers. The same goes for an early `ret
 
 `tabs`, `toggle` and `slider` look like the menu. In an older version of the app the new controls fall back to plain
 ones, and there is no orb.
+
+### A figure over the game
+
+`figure` shows a picture your mod renders with OpenGL ES 3, such as a model, straight over the game and without a
+window. Dragging it turns it, dragging the ring at its feet moves it, and a double tap turns it back. Draw what is turned
+by `view` into a square picture of `view.width` by `view.height` with nothing behind it (alpha 0), with the feet a tenth
+above its lower edge. Call it in every draw, before your windows. Light Orb's 3D avatar stands on it.
+
+| C++ | Rust |
+| --- | --- |
+| `ui.figure("kid", texture, view_, place_);` | `ui.figure("kid", texture, &mut self.view, &mut self.place);` |
+
+`place` says where it stands and how tall it is. Start from zeros (`Place::default()`), and save it to have the figure at
+the same spot next time. With `let_touches_through`, touches reach the game behind it. Winglight 0.5.0 and newer have it.
 
 ### The look of your window
 
@@ -151,6 +165,14 @@ instead, with its dark glass, blue light and night sky, ask for it once while lo
 | C++ | Rust |
 | --- | --- |
 | `loader.use_winglight_style();` | `loader.use_winglight_style(true);` |
+
+The user may want your window larger, or its text. Put sliders for it on a settings page of your own, and hand the values
+over when one is let go. Each is a multiple of what the user chose for the whole menu: `text` (0.7 to 1.8), `size`, which
+is how much a window shows at once (0.7 to 1.6), and `opacity` of the glass (0.1 to 1). Winglight 0.5.0 and newer.
+
+| C++ | Rust |
+| --- | --- |
+| `loader.set_window_look({.text = 1.2F, .size = 1, .opacity = 0.8F});` | `loader.set_window_look(WindowLook { text: 1.2, opacity: 0.8, ..Default::default() });` |
 
 Either way you can change ImGui's colours and sizes for what you draw next, and take them back after. Colours are
 `0xRRGGBB` with an alpha from 0 to 1, sizes are in dp. The names are ImGui's: `SKYMOD_COLOR_BUTTON` and
@@ -178,7 +200,7 @@ ui.with_style_color(StyleColor::Text, 0xFFD060, 1.0, || ui.text("Gold"));
 What is left changed when a window (or a rail's page) ends, or at the end of `draw`, is taken back for you, so it never
 reaches another window or another mod. These change ImGui's
 own parts: windows, buttons, checkboxes, lists, text and the like. The controls of the menu (`toggle`, `tabs`, `pills`,
-`swatches`, `cards`, `action`, `rail`, `tiles`, `view3d` and the orb) keep their light in either look; leave them out, or draw
+`swatches`, `cards`, `action`, `rail`, `tiles`, `view3d`, `figure` and the orb) keep their light in either look; leave them out, or draw
 your own with `image`, for a look that is all yours. An older version of the app has only the menu's look, and ignores
 the rest.
 
@@ -279,9 +301,10 @@ sky.keep("SetCloudsEnabled", { enableClouds = false }, { enableClouds = true })
 Fields you leave out get the game's own defaults, and constants are given by name, so numbers that change in an update
 do not matter. Everything your mod holds ends when it is turned off.
 
-**Only hold an effect that stays.** The game frees one that is over, and touching it afterwards crashes the game. To find
-out, start it from the console, keep it in a global, and ask `event:GetEnabled()` twice within a second or two: `false`
-both times means it was over at once, and is one for `start` or `keep`.
+**Hold an effect that stays.** Some end by themselves, and the game frees those. Since 0.4.1 the loader notices and leaves
+them alone: stopping one later is safe, and it starts again in the next level. Touching one yourself still crashes the
+game. To find out, start it from the console, keep it in a global, and ask `event:GetEnabled()` twice within a second or
+two: `false` both times means it was over at once, and is one for `start` or `keep`.
 
 ## Rules
 
